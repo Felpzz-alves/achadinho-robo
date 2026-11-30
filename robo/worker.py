@@ -217,6 +217,22 @@ def soon_stamp(minutes=3):
 def schedule_once():
     if not os.environ.get("ZERNIO_API_KEY"):
         return
+    # 0) pipeline "Trocar vídeo": o vídeo foi refeito; apaga o post antigo do Zernio e agenda de
+    #    novo com o vídeo novo, no mesmo horário (postar_em), pelo passo 1 logo abaixo
+    try:
+        trocar = supa.select("produtos", {"pipeline": "eq.Trocar vídeo"})
+    except Exception:  # noqa: BLE001
+        trocar = []
+    for p in trocar:
+        try:
+            if p.get("zernio_post_id"):
+                zernio.delete_post(p["zernio_post_id"])
+            set_product(p["id"], zernio_post_id="", scheduled_for="", modo_postagem="agendado",
+                        pipeline="Prévia final", error_message="")
+            log.info("post antigo apagado para trocar o vídeo de %s", p["id"])
+        except Exception as e:  # noqa: BLE001
+            log.exception("falha ao trocar vídeo")
+            set_product(p["id"], pipeline="Agendado", error_message=f"Não consegui trocar o vídeo: {str(e)[:300]}")
     # 1) o cliente escolheu "Postar agora" ou um horário na aba Postagem
     for modo in ("agora", "agendado"):
         try:

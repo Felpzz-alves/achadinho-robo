@@ -53,6 +53,13 @@ def reschedule(post_id, when_local, timezone="America/Sao_Paulo"):
     return False
 
 
+def delete_post(post_id):
+    """Apaga um post agendado (404 = já não existe, conta como apagado)."""
+    d = requests.delete(f"{BASE}/posts/{post_id}", headers=_h(), timeout=60)
+    if not d.ok and d.status_code != 404:
+        raise RuntimeError(f"Zernio não deixou apagar o post ({d.status_code}): {d.text[:200]}")
+
+
 def recent_posts(status, since_iso=None):
     params = {"status": status, "platform": "instagram", "limit": 100}
     if since_iso:
