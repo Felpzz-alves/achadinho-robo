@@ -340,6 +340,25 @@ def sync_published():
                             error_message="O Instagram recusou a postagem. Confira a conta conectada e tente de novo.")
 
 
+def import_hosted_videos(limit=3):
+    """Copia para o armazenamento do app os vídeos finais que estão hospedados fora dele
+    (ex.: lotes subidos pelo repositório), para o app mostrar a prévia. Poucos por ciclo."""
+    rows = supa.select("produtos", {"final_path": "neq.", "select": "id,user_id,final_path", "limit": 1000})
+    pend = [r for r in rows if (r.get("final_path") or "").startswith(("https://", "http://"))][:limit]
+    for r in pend:
+        work = tempfile.mkdtemp(prefix="imp-")
+        try:
+            local = supa.download(r["final_path"], f"{work}/final.mp4")
+            path = f"{r['user_id']}/edits/{r['id']}/final.mp4"
+            supa.upload(path, local)
+            set_product(r["id"], final_path=path)
+            log.info("vídeo hospedado copiado para o app: %s", r["id"])
+        except Exception:  # noqa: BLE001 - tenta de novo no próximo ciclo
+            log.exception("falha ao copiar vídeo hospedado %s", r["id"])
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+
 # ---------------------------------------------------------------- laço
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -352,6 +371,10 @@ def main():
             if time.time() - last_post_check > 120:
                 schedule_once()
                 sync_published()
+                try:
+                    import_hosted_videos()
+                except Exception:  # noqa: BLE001
+                    log.exception("falha ao copiar vídeos hospedados")
                 last_post_check = time.time()
             if os.environ.get("ZERNIO_API_KEY"):
                 try:
