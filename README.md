@@ -1,3 +1,9 @@
+# Central de Achadinhos + Robô
+
+- **`app/`**: o app que o cliente usa (antes no Lovable), com login, planos vendidos pela Kiwify e todas as abas.
+  Guia para colocar no ar e vender: [app/README.md](app/README.md).
+- **`robo/`** (este README): o robô que edita, dubla, posta e cuida das campanhas.
+
 # Robô do Achadinho
 
 Serviço que roda 24h no Railway e faz o trabalho pesado do app:
@@ -16,8 +22,8 @@ Serviço que roda 24h no Railway e faz o trabalho pesado do app:
 
 | Nome | De onde vem |
 | --- | --- |
-| `APP_URL` | endereço publicado do app (ex.: https://seuapp.lovable.app) |
-| `WORKER_SECRET` | a mesma senha longa salva nos Secrets do Lovable |
+| `APP_URL` | endereço publicado do app (o serviço `app/` no Railway) |
+| `WORKER_SECRET` | a mesma senha longa das variáveis do app |
 | `ZERNIO_API_KEY` | painel do Zernio → API Keys |
 | `POLL_SECONDS` | opcional, padrão 20 |
 

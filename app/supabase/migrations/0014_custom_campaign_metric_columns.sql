@@ -1,0 +1,3 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS colunas_campanha jsonb NOT NULL DEFAULT '["gasto","cliques_link","comissao","pedidos","lucro","roi"]'::jsonb;
+ALTER TABLE public.campanha_metricas ADD COLUMN IF NOT EXISTS alcance int NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS frequencia numeric NOT NULL DEFAULT 0;
+ALTER TABLE public.profiles ADD CONSTRAINT campaign_columns_allowed CHECK (jsonb_typeof(colunas_campanha)='array' AND colunas_campanha <@ '["gasto","impressoes","alcance","frequencia","cliques","cliques_link","ctr","cpc","cpm","comissao","pedidos","lucro","roi"]'::jsonb);

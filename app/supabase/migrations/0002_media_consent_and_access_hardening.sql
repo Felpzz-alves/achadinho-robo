@@ -1,0 +1,12 @@
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid,public.app_role) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC,anon,authenticated;
+REVOKE EXECUTE ON FUNCTION public.validate_video_upload() FROM PUBLIC,anon,authenticated;
+CREATE INDEX audio_library_product_idx ON public.audio_library(product_id);
+CREATE INDEX edit_jobs_user_idx ON public.edit_jobs(user_id);
+CREATE INDEX style_requests_user_idx ON public.style_requests(user_id);
+CREATE FUNCTION public.check_audio_library_source() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF split_part(NEW.audio_path,'/',1)<>NEW.user_id::text OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=NEW.user_id AND audio_consent) THEN RAISE EXCEPTION 'O áudio precisa pertencer a uma pessoa com consentimento ativo'; END IF; RETURN NEW; END $$;
+REVOKE EXECUTE ON FUNCTION public.check_audio_library_source() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER audio_source_validation BEFORE INSERT OR UPDATE ON public.audio_library FOR EACH ROW EXECUTE FUNCTION public.check_audio_library_source();
+CREATE POLICY "admin style examples" ON storage.objects FOR SELECT TO authenticated USING (bucket_id='affiliate-media' AND public.has_role(auth.uid(),'admin') AND EXISTS(SELECT 1 FROM public.style_requests r WHERE r.example_path=name));
+GRANT DELETE ON public.edit_jobs TO authenticated;
+CREATE POLICY "own job delete" ON public.edit_jobs FOR DELETE TO authenticated USING (user_id=auth.uid() AND status='queued');
