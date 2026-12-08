@@ -1,0 +1,2 @@
+ALTER TABLE public.produtos DROP CONSTRAINT produtos_modo_postagem_check;
+ALTER TABLE public.produtos ADD CONSTRAINT produtos_modo_postagem_check CHECK (modo_postagem IN ('','fila','agora','agendado','manual'));

@@ -1,0 +1,4 @@
+CREATE FUNCTION public.protect_raw_deletion_reservation() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF OLD.pipeline='Excluindo' AND NEW.pipeline<>'Excluindo' THEN RAISE EXCEPTION 'Vídeo em exclusão. Aguarde a conclusão.'; END IF; RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION public.protect_raw_deletion_reservation() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.protect_raw_deletion_reservation() TO authenticated,service_role;
+CREATE TRIGGER protect_raw_deletion_reservation BEFORE UPDATE ON public.produtos FOR EACH ROW EXECUTE FUNCTION public.protect_raw_deletion_reservation();

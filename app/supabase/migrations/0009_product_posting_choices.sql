@@ -1,0 +1,2 @@
+ALTER TABLE public.produtos ADD COLUMN modo_postagem text NOT NULL DEFAULT '' CHECK (modo_postagem IN ('','agora','agendado','manual')), ADD COLUMN postar_em text NOT NULL DEFAULT '';
+ALTER TABLE public.produtos ADD CONSTRAINT posting_local_timestamp_format CHECK (postar_em = '' OR postar_em ~ '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$');

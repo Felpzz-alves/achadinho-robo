@@ -1,0 +1,2 @@
+CREATE FUNCTION public.protect_new_profile_connection() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF auth.role()='authenticated' AND (NEW.zernio_account_id<>'' OR NEW.zernio_profile_id<>'' OR NEW.zernio_username<>'') THEN RAISE EXCEPTION 'A conexão Instagram é atualizada pelo servidor.'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER protect_new_profile_connection BEFORE INSERT ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.protect_new_profile_connection();

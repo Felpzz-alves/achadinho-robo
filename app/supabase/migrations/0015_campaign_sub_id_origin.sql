@@ -1,0 +1,2 @@
+ALTER TABLE public.campanhas ADD COLUMN sub_id_origem text NOT NULL DEFAULT '' CHECK (sub_id_origem IN ('', 'auto', 'manual'));
+CREATE UNIQUE INDEX campanhas_user_platform_unique ON public.campanhas (user_id, platform_campaign_id) WHERE platform_campaign_id <> '';

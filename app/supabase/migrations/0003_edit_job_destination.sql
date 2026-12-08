@@ -1,0 +1,1 @@
+ALTER TABLE public.edit_jobs ADD COLUMN destination text NOT NULL DEFAULT 'post' CHECK (destination IN ('post', 'download'));

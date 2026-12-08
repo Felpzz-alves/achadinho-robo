@@ -1,0 +1,2 @@
+ALTER TABLE public.produtos ADD COLUMN legenda_opcoes jsonb NOT NULL DEFAULT '{"estilo":"contorno","cor":"branco","posicao":"baixo","fonte":"moderna","maiusculas":true}'::jsonb;
+ALTER TABLE public.configuracoes ADD COLUMN legenda_opcoes jsonb NOT NULL DEFAULT '{"estilo":"contorno","cor":"branco","posicao":"baixo","fonte":"moderna","maiusculas":true}'::jsonb;
